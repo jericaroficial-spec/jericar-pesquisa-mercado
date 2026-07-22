@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jericar Viagens · Pesquisa de Mercado</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#14333D;        /* petróleo profundo */
+  --ink-soft:#4A6570;
+  --bg:#F6F4EC;         /* areia clara */
+  --card:#FFFFFF;
+  --sand:#EAE3D2;       /* duna */
+  --lagoa:#0F8B8D;      /* verde-lagoa (acento principal) */
+  --lagoa-dark:#0B6E70;
+  --sol:#E9A13B;        /* âmbar do sol */
+  --guara:#D5484A;      /* vermelho-guará (excluir/alerta) */
+  --media-bg:#FFF3DE;
+  --line:#DDD5C2;
+  --radius:14px;
+  font-size:16px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
+h1,h2,h3,.display{font-family:'Bricolage Grotesque','Inter',sans-serif}
+
+/* ---------- Cabeçalho ---------- */
+header{background:linear-gradient(135deg,#0E2E38 0%,#14333D 55%,#0F5A5C 100%);color:#F6F4EC;padding:28px clamp(16px,4vw,48px) 22px}
+.head-top{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;justify-content:space-between}
+.brand small{display:block;letter-spacing:.18em;text-transform:uppercase;font-size:.68rem;color:#9FC4C5;font-weight:600}
+.brand h1{font-size:clamp(1.5rem,3.5vw,2.2rem);font-weight:800;line-height:1.1}
+.brand h1 span{color:var(--sol)}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+button,.btn{font:inherit;cursor:pointer;border:none;border-radius:10px;padding:9px 14px;font-weight:600;font-size:.85rem;transition:.15s}
+.btn-primary{background:var(--sol);color:#3A2506}
+.btn-primary:hover{filter:brightness(1.07)}
+.btn-ghost{background:rgba(255,255,255,.12);color:#F6F4EC;border:1px solid rgba(255,255,255,.25)}
+.btn-ghost:hover{background:rgba(255,255,255,.22)}
+.unsaved{display:none;margin-top:10px;font-size:.78rem;color:#FFD9A0}
+.unsaved.show{display:block}
+
+/* ---------- Rota dos estados (assinatura) ---------- */
+.rota{display:flex;align-items:center;gap:0;margin-top:22px;overflow-x:auto;padding-bottom:4px}
+.stop{display:flex;align-items:center;gap:0;flex-shrink:0}
+.stop button{background:transparent;border:2px solid rgba(255,255,255,.35);color:#DDEBEB;border-radius:999px;padding:7px 18px;font-weight:600;white-space:nowrap}
+.stop button:hover{border-color:var(--sol)}
+.stop button.active{background:var(--sol);border-color:var(--sol);color:#3A2506}
+.stop .count{display:inline-block;background:rgba(255,255,255,.22);border-radius:999px;padding:1px 8px;font-size:.7rem;margin-left:5px}
+.stop button.active .count{background:rgba(58,37,6,.18)}
+.stop .leg{width:34px;height:2px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.5) 0 5px,transparent 5px 10px)}
+.stop:last-child .leg{display:none}
+
+/* ---------- Painel resumo ---------- */
+.stats{display:flex;gap:12px;flex-wrap:wrap;padding:18px clamp(16px,4vw,48px) 0}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:12px 18px;min-width:130px}
+.stat b{display:block;font-size:1.35rem;font-family:'Bricolage Grotesque';color:var(--lagoa-dark)}
+.stat span{font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:var(--ink-soft);font-weight:600}
+
+/* ---------- Filtros ---------- */
+.filters{display:flex;gap:10px;flex-wrap:wrap;padding:16px clamp(16px,4vw,48px)}
+.filters input,.filters select{font:inherit;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font-size:.88rem}
+.filters input:focus,.filters select:focus{outline:2px solid var(--lagoa);outline-offset:1px}
+#busca{flex:1;min-width:200px}
+
+/* ---------- Tabela ---------- */
+.wrap{padding:0 clamp(16px,4vw,48px) 60px}
+.table-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:auto}
+table{width:100%;border-collapse:collapse;min-width:1080px}
+thead th{background:var(--sand);text-align:left;font-size:.7rem;text-transform:uppercase;letter-spacing:.08em;color:var(--ink-soft);padding:10px 12px;position:sticky;top:0;white-space:nowrap}
+tbody td{padding:12px;border-top:1px solid var(--line);vertical-align:top;font-size:.87rem}
+tbody tr:hover{background:#FBFAF5}
+.svc-name{font-weight:700}
+.svc-dest{font-size:.75rem;color:var(--ink-soft)}
+.tag{display:inline-block;font-size:.68rem;font-weight:700;padding:3px 9px;border-radius:999px;letter-spacing:.03em}
+.tag.privativo{background:#E4F0F5;color:#155E75}
+.tag.compartilhado{background:#EAF5EA;color:#2E6B34}
+.tag.uf{background:var(--sand);color:var(--ink);margin-right:4px}
+.preco b{font-variant-numeric:tabular-nums}
+.preco small{display:block;color:var(--ink-soft);font-size:.72rem}
+.preco.vazio{color:#B9B1A0;font-style:italic}
+.media-chip{background:var(--media-bg);border:1px solid #F0D9AE;color:#7A4E08;font-weight:800;font-variant-numeric:tabular-nums;padding:5px 10px;border-radius:9px;display:inline-block;white-space:nowrap}
+.jericar-input{width:110px;font:inherit;font-size:.85rem;padding:6px 8px;border:1px dashed var(--lagoa);border-radius:8px;background:#F2FAFA;color:var(--ink)}
+.jericar-input:focus{outline:2px solid var(--lagoa)}
+.row-actions{display:flex;flex-direction:column;gap:6px;align-items:stretch}
+.row-actions .icon-btn{white-space:nowrap}
+.icon-btn{background:transparent;border:1px solid var(--line);border-radius:8px;padding:5px 9px;font-size:.8rem}
+.icon-btn:hover{background:var(--sand)}
+.icon-btn.del:hover{background:#FBE6E6;border-color:var(--guara);color:var(--guara)}
+.obs{font-size:.74rem;color:var(--ink-soft);margin-top:4px;max-width:260px}
+.empty{padding:48px;text-align:center;color:var(--ink-soft)}
+.empty b{display:block;font-family:'Bricolage Grotesque';font-size:1.1rem;color:var(--ink);margin-bottom:6px}
+
+/* ---------- Modal ---------- */
+dialog{border:none;border-radius:18px;padding:0;max-width:640px;width:calc(100% - 32px);box-shadow:0 24px 60px rgba(10,40,50,.35)}
+dialog::backdrop{background:rgba(14,46,56,.55)}
+.modal-head{background:var(--ink);color:#F6F4EC;padding:16px 22px;font-family:'Bricolage Grotesque';font-weight:700;font-size:1.05rem}
+.modal-body{padding:20px 22px;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.modal-body label{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-soft);display:block;margin-bottom:4px}
+.modal-body input,.modal-body select,.modal-body textarea{width:100%;font:inherit;font-size:.88rem;padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:#FCFBF7}
+.modal-body input:focus,.modal-body select:focus,.modal-body textarea:focus{outline:2px solid var(--lagoa)}
+.full{grid-column:1/-1}
+.preco-group{grid-column:1/-1;border:1px solid var(--line);border-radius:12px;padding:12px;background:#FAF8F1}
+.preco-group h4{font-size:.78rem;text-transform:uppercase;letter-spacing:.07em;color:var(--ink-soft);margin-bottom:8px}
+.preco-linha{display:grid;grid-template-columns:1fr 130px;gap:8px;margin-bottom:8px}
+.modal-foot{display:flex;justify-content:flex-end;gap:8px;padding:14px 22px 20px}
+.btn-save{background:var(--lagoa);color:#fff}
+.btn-save:hover{background:var(--lagoa-dark)}
+.btn-cancel{background:var(--sand);color:var(--ink)}
+@media (max-width:640px){.modal-body{grid-template-columns:1fr}.preco-linha{grid-template-columns:1fr 100px}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="head-top">
+    <div class="brand">
+      <small>Jericar Viagens · Inteligência de preços</small>
+      <h1>Pesquisa de Mercado <span>— Passeios &amp; Transfers</span></h1>
+    </div>
+    <div class="actions">
+      <button class="btn-primary" onclick="abrirModal()">+ Adicionar serviço</button>
+      <button class="btn-ghost" onclick="exportarJSON()">⬇ Salvar backup (JSON)</button>
+      <button class="btn-ghost" onclick="document.getElementById('importFile').click()">⬆ Importar backup</button>
+      <button class="btn-ghost" onclick="exportarCSV()">Exportar CSV</button>
+      <input type="file" id="importFile" accept=".json" hidden onchange="importarJSON(event)">
+    </div>
+  </div>
+  <p class="unsaved" id="unsavedMsg">● Alterações não salvas — use “Salvar backup (JSON)” para não perder os dados ao fechar a página.</p>
+  <nav class="rota" id="rotaEstados"></nav>
+</header>
+
+<section class="stats" id="stats"></section>
+
+<section class="filters">
+  <input id="busca" type="search" placeholder="Buscar serviço, destino ou empresa…" oninput="render()">
+  <select id="filtroTipo" onchange="render()">
+    <option value="">Todos os tipos</option>
+    <option value="Privativo">Privativo</option>
+    <option value="Compartilhado">Compartilhado</option>
+  </select>
+  <select id="filtroDestino" onchange="render()"><option value="">Todos os destinos</option></select>
+</section>
+
+<main class="wrap">
+  <div class="table-card">
+    <table>
+      <thead>
+        <tr>
+          <th>Serviço / Destino</th>
+          <th>Tipo</th>
+          <th>Cobrança</th>
+          <th>Preço 1 · empresa</th>
+          <th>Preço 2 · empresa</th>
+          <th>Preço 3 · empresa</th>
+          <th>Preço médio</th>
+          <th>Preço Jericar</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody id="tbody"></tbody>
+    </table>
+    <div class="empty" id="emptyState" style="display:none">
+      <b>Nenhum serviço encontrado</b>
+      Ajuste os filtros ou adicione um novo serviço com o botão “+ Adicionar serviço”.
+    </div>
+  </div>
+</main>
+
+<dialog id="modal">
+  <div class="modal-head" id="modalTitulo">Adicionar serviço</div>
+  <form method="dialog" onsubmit="salvarServico(event)">
+    <div class="modal-body">
+      <div><label>Estado (UF)</label>
+        <select id="f-estado" required>
+          <option value="MA">Maranhão</option><option value="PI">Piauí</option><option value="CE">Ceará</option>
+          <option value="RN">Rio Grande do Norte</option><option value="PB">Paraíba</option><option value="PE">Pernambuco</option>
+          <option value="AL">Alagoas</option><option value="SE">Sergipe</option><option value="BA">Bahia</option>
+        </select>
+      </div>
+      <div><label>Destino / base</label><input id="f-destino" required placeholder="Ex.: Barreirinhas"></div>
+      <div class="full"><label>Nome exato do serviço</label><input id="f-nome" required placeholder="Ex.: Passeio Circuito Lagoa Azul (4x4)"></div>
+      <div><label>Tipo</label>
+        <select id="f-tipo"><option>Compartilhado</option><option>Privativo</option></select>
+      </div>
+      <div><label>Cobrança</label>
+        <select id="f-unidade"><option>por pessoa</option><option>por veículo</option><option>por buggy</option><option>por lancha</option><option>por quadriciclo</option></select>
+      </div>
+      <div class="preco-group">
+        <h4>Preços de mercado (deixe em branco o que não encontrar)</h4>
+        <div class="preco-linha"><input id="f-emp1" placeholder="Empresa 1"><input id="f-val1" type="number" step="0.01" min="0" placeholder="R$"></div>
+        <div class="preco-linha"><input id="f-emp2" placeholder="Empresa 2"><input id="f-val2" type="number" step="0.01" min="0" placeholder="R$"></div>
+        <div class="preco-linha"><input id="f-emp3" placeholder="Empresa 3"><input id="f-val3" type="number" step="0.01" min="0" placeholder="R$"></div>
+      </div>
+      <div><label>Preço Jericar (opcional)</label><input id="f-jericar" type="number" step="0.01" min="0" placeholder="Deixar em branco"></div>
+      <div><label>Observações</label><input id="f-obs" placeholder="Capacidade, inclusos, sazonalidade…"></div>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn-cancel" onclick="document.getElementById('modal').close()">Cancelar</button>
+      <button type="submit" class="btn-save">Salvar serviço</button>
+    </div>
+  </form>
+</dialog>
+
+<script>
+/* =====================================================
+   Dados iniciais — pesquisa realizada em julho/2026.
+   Fontes: sites das operadoras e portais de referência.
+   Valores marcados "(ref.)" vêm de portais/guias de
+   mercado e devem ser confirmados com as empresas.
+===================================================== */
+let dados = [
+  /* ---------------- MARANHÃO ---------------- */
+  {id:1, uf:"MA", destino:"Barreirinhas — Lençóis Maranhenses", nome:"Passeio Circuito Lagoa Azul (4x4 jardineira)", tipo:"Compartilhado", unidade:"por pessoa",
+   precos:[{e:"Grupo Ecoturismo",v:100},{e:"Guia Lençóis Maranhenses",v:90},{e:"Viaje na Viagem (ref.)",v:120}], jericar:null,
+   obs:"Saída de Barreirinhas, inclui traslado da pousada; duração ~4h."},
+  {id:2, uf:"MA", destino:"Barreirinhas — Lençóis Maranhenses", nome:"Passeio Lençóis privativo em 4x4 (até 9 pax)", tipo:"Privativo", unidade:"por veículo",
+   precos:[{e:"Rota Combo",v:1358},{e:"Viaje na Viagem (ref.)",v:1250},{e:"",v:null}], jericar:null,
+   obs:"Rota Combo: 1 a 9 pessoas, jardineira. Referência de mercado: R$ 1.000–1.500."},
+  {id:3, uf:"MA", destino:"Barreirinhas — Rio Preguiças", nome:"Passeio de lancha pelo Rio Preguiças (Vassouras, Mandacaru e Caburé)", tipo:"Compartilhado", unidade:"por pessoa",
+   precos:[{e:"Grupo Ecoturismo",v:190},{e:"",v:null},{e:"",v:null}], jericar:null,
+   obs:"Lancha voadeira; dia inteiro. Completar com mais 2 cotações."},
+  {id:4, uf:"MA", destino:"Barreirinhas — Cardosa", nome:"Boia Cross no Rio Formiga (Cardosa)", tipo:"Compartilhado", unidade:"por pessoa",
+   precos:[{e:"Guia Lençóis Maranhenses",v:110},{e:"Grupo Ecoturismo",v:100},{e:"",v:null}], jericar:null,
+   obs:"Descida de boia ~1h com guias locais; acesso em 4x4."},
+  {id:5, uf:"MA", destino:"Barreirinhas — Caburé", nome:"Passeio de quadriciclo Barreirinhas → Caburé (até 2 pax)", tipo:"Privativo", unidade:"por quadriciclo",
+   precos:[{e:"Guia Lençóis Maranhenses",v:600},{e:"",v:null},{e:"",v:null}], jericar:null,
+   obs:"Dia inteiro com guia; almoço livre em Caburé."},
+  {id:6, uf:"MA", destino:"Barreirinhas", nome:"Sobrevoo de monomotor sobre os Lençóis (~30 min)", tipo:"Compartilhado", unidade:"por pessoa",
+   precos:[{e:"Guia Lençóis Maranhenses",v:920},{e:"",v:null},{e:"",v:null}], jericar:null,
+   obs:"Decolagem do aeroporto de Barreirinhas."},
+  {id:7, uf:"MA", destino:"São Luís ⇄ Barreirinhas", nome:"Transfer São Luís ⇄ Barreirinhas (van/regular)", tipo:"Compartilhado", unidade:"por pessoa",
+   precos:[{e:"Guia Lençóis Maranhenses",v:99.9},{e:"Mala de Aventuras (ref.)",v:150},{e:"",v:null}], jericar:null,
+   obs:"~4h de viagem; ônibus Cisne Branco (linha) sai por R$ 70–95 como referência de piso."},
+  {id:8, uf:"MA", destino:"São Luís ⇄ Barreirinhas", nome:"Transfer privativo São Luís ⇄ Barreirinhas (até 4 pax)", tipo:"Privativo", unidade:"por veículo",
+   precos:[{e:"TransferBarreirinhas.com",v:580},{e:"RTUR Viagens",v:800},{e:"Mala de Aventuras (ref.)",v:900}], jericar:null,
+   obs:"Horário flexível; adicional noturno pode ser cobrado após 17h em algumas empresas."},
+
+  /* ---------------- PIAUÍ ---------------- */
+  {id:9, uf:"PI", destino:"Parnaíba — Delta do Parnaíba", nome:"Passeio Delta do Parnaíba tradicional (barco c/ almoço e caranguejada)", tipo:"Compartilhado", unidade:"por pessoa",
+   precos:[{e:"DRP Turismo (Delta do Rio Parnaíba)",v:89.9},{e:"Rota Combo",v:100},{e:"Blog Lençóis (ref.)",v:105}], jericar:null,
+   obs:"Saída Porto dos Tatus; Ilha dos Poldros e Morro Branco; almoço incluso."},
+  {id:10, uf:"PI", destino:"Parnaíba — Delta do Parnaíba", nome:"Revoada dos Guarás em lancha rápida", tipo:"Compartilhado", unidade:"por pessoa",
+   precos:[{e:"Referência de mercado",v:200},{e:"",v:null},{e:"",v:null}], jericar:null,
+   obs:"Faixa de mercado R$ 150–250; saída no início da tarde, retorno após o pôr do sol."},
+  {id:11, uf:"PI", destino:"Parnaíba — Delta do Parnaíba", nome:"Delta Circuito Canárias — lancha alto padrão privativa (até 20 pax)", tipo:"Privativo", unidade:"por lancha",
+   precos:[{e:"Rota Combo",v:2945},{e:"Referência de mercado (até 6 pax)",v:700},{e:"",v:null}], jericar:null,
+   obs:"Atenção: capacidades diferentes entre as cotações — comparar por porte da lancha."},
+
+  /* ---------------- CEARÁ ---------------- */
+  {id:12, uf:"CE", destino:"Jericoacoara", nome:"Passeio de buggy Litoral Leste (Pedra Furada, Preá, Lagoa Azul e Paraíso)", tipo:"Privativo", unidade:"por buggy",
+   precos:[{e:"Rumo a Jeri (ref.)",v:550},{e:"Eduardo & Mônica (ref.)",v:650},{e:"",v:null}], jericar:null,
+   obs:"Buggy até 4 pax; ingressos das lagoas (R$ 20–50) não inclusos."},
+  {id:13, uf:"CE", destino:"Jericoacoara", nome:"Passeio Litoral Leste em 4x4 jardineira", tipo:"Compartilhado", unidade:"por pessoa",
+   precos:[{e:"Referência de mercado",v:100},{e:"",v:null},{e:"",v:null}], jericar:null,
+   obs:"Jardineira até 10–12 pax; mesmo roteiro do buggy."},
+  {id:14, uf:"CE", destino:"Jericoacoara", nome:"Passeio de quadriciclo (piloto + garupa, com guia)", tipo:"Privativo", unidade:"por quadriciclo",
+   precos:[{e:"Rumo a Jeri (ref.)",v:450},{e:"",v:null},{e:"",v:null}], jericar:null, obs:""},
+  {id:15, uf:"CE", destino:"Fortaleza ⇄ Jericoacoara", nome:"Transfer Fortaleza ⇄ Jericoacoara (4x4 compartilhado)", tipo:"Compartilhado", unidade:"por pessoa",
+   precos:[{e:"Portal Jericoacoara (média)",v:240},{e:"Jeri Férias",v:230},{e:"Dicas Jeri / Jeri Car",v:250}], jericar:null,
+   obs:"~4h30–5h de trajeto; busca em hotéis e aeroporto de Fortaleza."},
+  {id:16, uf:"CE", destino:"Fortaleza ⇄ Jericoacoara", nome:"Transfer privativo Fortaleza ⇄ Jericoacoara 4x4 (até 4 pax)", tipo:"Privativo", unidade:"por veículo",
+   precos:[{e:"Portal Jericoacoara (média)",v:700},{e:"Dicas Jeri / Jeri Car",v:750},{e:"",v:null}], jericar:null,
+   obs:"Versão 5–6 pax sai em média por R$ 780; alta temporada (dez–jan) com acréscimo."},
+  {id:17, uf:"CE", destino:"Aeroporto de Jericoacoara (JJD) → Vila", nome:"Transfer Aeroporto JJD → Vila de Jeri (4x4 compartilhado)", tipo:"Compartilhado", unidade:"por pessoa",
+   precos:[{e:"Portal Jericoacoara (média)",v:70},{e:"Dicas Jeri / Jeri Car",v:80},{e:"Jeri Experience",v:100}], jericar:null,
+   obs:"Aeroporto fica em Cruz; trecho final em veículo 4x4."},
+  {id:18, uf:"CE", destino:"Aeroporto de Jericoacoara (JJD) → Vila", nome:"Transfer privativo Aeroporto JJD → Vila de Jeri (até 4 pax)", tipo:"Privativo", unidade:"por veículo",
+   precos:[{e:"Portal Jericoacoara (média)",v:240},{e:"Dicas Jeri / Jeri Car",v:250},{e:"Jeri Experience",v:350}], jericar:null,
+   obs:"Jeri Experience cobra R$ 400 para até 6 pax."},
+  {id:19, uf:"CE", destino:"Fortaleza → Canoa Quebrada", nome:"Passeio Canoa Quebrada saindo de Fortaleza (bate-volta)", tipo:"Compartilhado", unidade:"por pessoa",
+   precos:[{e:"Rota Combo",v:145},{e:"",v:null},{e:"",v:null}], jericar:null,
+   obs:"GirafaTur e Maracatur também operam (preço sob consulta) — completar cotações."},
+  {id:20, uf:"CE", destino:"Canoa Quebrada", nome:"Passeio de buggy pelas falésias e dunas de Canoa Quebrada", tipo:"Compartilhado", unidade:"por pessoa",
+   precos:[{e:"GirafaTur",v:75},{e:"Maracatur",v:90},{e:"Civitatis (relato de cliente)",v:75}], jericar:null,
+   obs:"~1h40 de passeio; contratado no local ou junto ao bate-volta."}
+];
+
+let proximoId = 21;
+let editandoId = null;
+let ufAtiva = "";
+let alterado = false;
+
+const fmt = v => v==null||v==="" ? null : Number(v).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+const media = s => {
+  const vals = s.precos.map(p=>p.v).filter(v=>v!=null&&v!=="");
+  if(!vals.length) return null;
+  return vals.reduce((a,b)=>a+Number(b),0)/vals.length;
+};
+const marcarAlterado = () => { alterado = true; document.getElementById("unsavedMsg").classList.add("show"); };
+
+/* ---------- Rota de estados ---------- */
+function renderRota(){
+  const ufs = ["","MA","PI","CE","RN","PB","PE","AL","SE","BA"];
+  const nomes = {"":"Todos", MA:"Maranhão", PI:"Piauí", CE:"Ceará", RN:"R. G. do Norte", PB:"Paraíba", PE:"Pernambuco", AL:"Alagoas", SE:"Sergipe", BA:"Bahia"};
+  const contagem = {};
+  dados.forEach(d=>{ contagem[d.uf]=(contagem[d.uf]||0)+1; });
+  document.getElementById("rotaEstados").innerHTML = ufs.map(uf=>{
+    const n = uf==="" ? dados.length : (contagem[uf]||0);
+    return `<div class="stop">
+      <button class="${uf===ufAtiva?'active':''}" onclick="ufAtiva='${uf}';render()">${nomes[uf]}${n?` <span class="count">${n}</span>`:""}</button>
+      <span class="leg"></span>
+    </div>`;
+  }).join("");
+}
+
+/* ---------- Estatísticas ---------- */
+function renderStats(lista){
+  const empresas = new Set();
+  lista.forEach(d=>d.precos.forEach(p=>{ if(p.e) empresas.add(p.e); }));
+  const semCotacao = lista.filter(d=>d.precos.filter(p=>p.v!=null&&p.v!=="").length<3).length;
+  document.getElementById("stats").innerHTML = `
+    <div class="stat"><b>${lista.length}</b><span>Serviços mapeados</span></div>
+    <div class="stat"><b>${empresas.size}</b><span>Empresas monitoradas</span></div>
+    <div class="stat"><b>${semCotacao}</b><span>Com cotações a completar</span></div>
+    <div class="stat"><b>${new Set(lista.map(d=>d.uf)).size}</b><span>Estados</span></div>`;
+}
+
+/* ---------- Tabela ---------- */
+function render(){
+  renderRota();
+  const q = document.getElementById("busca").value.toLowerCase();
+  const tipo = document.getElementById("filtroTipo").value;
+  const dest = document.getElementById("filtroDestino").value;
+
+  const destinos = [...new Set(dados.map(d=>d.destino))].sort();
+  const sel = document.getElementById("filtroDestino");
+  const atual = sel.value;
+  sel.innerHTML = '<option value="">Todos os destinos</option>' + destinos.map(d=>`<option ${d===atual?'selected':''}>${d}</option>`).join("");
+
+  const lista = dados.filter(d=>{
+    if(ufAtiva && d.uf!==ufAtiva) return false;
+    if(tipo && d.tipo!==tipo) return false;
+    if(dest && d.destino!==dest) return false;
+    if(q){
+      const alvo = (d.nome+" "+d.destino+" "+d.precos.map(p=>p.e).join(" ")).toLowerCase();
+      if(!alvo.includes(q)) return false;
+    }
+    return true;
+  }).sort((a,b)=> a.uf.localeCompare(b.uf) || a.destino.localeCompare(b.destino) || a.nome.localeCompare(b.nome));
+
+  renderStats(lista);
+
+  const tb = document.getElementById("tbody");
+  document.getElementById("emptyState").style.display = lista.length ? "none" : "block";
+  tb.innerHTML = lista.map(d=>{
+    const m = media(d);
+    const celPreco = p => p.v!=null&&p.v!=="" 
+      ? `<div class="preco"><b>${fmt(p.v)}</b><small>${p.e||"—"}</small></div>`
+      : `<div class="preco vazio">a cotar${p.e?`<small>${p.e}</small>`:""}</div>`;
+    return `<tr>
+      <td>
+        <span class="tag uf">${d.uf}</span><span class="svc-name">${d.nome}</span>
+        <div class="svc-dest">${d.destino}</div>
+        ${d.obs?`<div class="obs">${d.obs}</div>`:""}
+      </td>
+      <td><span class="tag ${d.tipo.toLowerCase()}">${d.tipo}</span></td>
+      <td style="white-space:nowrap;color:var(--ink-soft);font-size:.78rem">${d.unidade}</td>
+      <td>${celPreco(d.precos[0]||{})}</td>
+      <td>${celPreco(d.precos[1]||{})}</td>
+      <td>${celPreco(d.precos[2]||{})}</td>
+      <td>${m!=null?`<span class="media-chip">${fmt(m)}</span>`:'<span class="preco vazio">—</span>'}</td>
+      <td><input class="jericar-input" type="number" step="0.01" min="0" placeholder="em branco"
+            value="${d.jericar!=null?d.jericar:""}"
+            onchange="atualizarJericar(${d.id}, this.value)"></td>
+      <td><div class="row-actions">
+        <button class="icon-btn" title="Editar este serviço" onclick="abrirModal(${d.id})">✎ Editar</button>
+        <button class="icon-btn del" title="Excluir este serviço" onclick="excluir(${d.id})">✕</button>
+      </div></td>
+    </tr>`;
+  }).join("");
+}
+
+function atualizarJericar(id, valor){
+  const d = dados.find(x=>x.id===id);
+  d.jericar = valor==="" ? null : Number(valor);
+  marcarAlterado();
+}
+
+function excluir(id){
+  const d = dados.find(x=>x.id===id);
+  if(confirm(`Excluir "${d.nome}"? Esta ação não pode ser desfeita nesta sessão.`)){
+    dados = dados.filter(x=>x.id!==id);
+    marcarAlterado(); render();
+  }
+}
+
+/* ---------- Modal ---------- */
+function abrirModal(id){
+  editandoId = id ?? null;
+  const d = id!=null ? dados.find(x=>x.id===id) : null;
+  document.getElementById("modalTitulo").textContent = d ? "Editar serviço" : "Adicionar serviço";
+  document.getElementById("f-estado").value  = d?.uf || "MA";
+  document.getElementById("f-destino").value = d?.destino || "";
+  document.getElementById("f-nome").value    = d?.nome || "";
+  document.getElementById("f-tipo").value    = d?.tipo || "Compartilhado";
+  document.getElementById("f-unidade").value = d?.unidade || "por pessoa";
+  for(let i=0;i<3;i++){
+    document.getElementById("f-emp"+(i+1)).value = d?.precos[i]?.e || "";
+    document.getElementById("f-val"+(i+1)).value = d?.precos[i]?.v ?? "";
+  }
+  document.getElementById("f-jericar").value = d?.jericar ?? "";
+  document.getElementById("f-obs").value = d?.obs || "";
+  document.getElementById("modal").showModal();
+}
+
+function salvarServico(e){
+  e.preventDefault();
+  const novo = {
+    id: editandoId ?? proximoId++,
+    uf: document.getElementById("f-estado").value,
+    destino: document.getElementById("f-destino").value.trim(),
+    nome: document.getElementById("f-nome").value.trim(),
+    tipo: document.getElementById("f-tipo").value,
+    unidade: document.getElementById("f-unidade").value,
+    precos: [1,2,3].map(i=>({
+      e: document.getElementById("f-emp"+i).value.trim(),
+      v: document.getElementById("f-val"+i).value==="" ? null : Number(document.getElementById("f-val"+i).value)
+    })),
+    jericar: document.getElementById("f-jericar").value==="" ? null : Number(document.getElementById("f-jericar").value),
+    obs: document.getElementById("f-obs").value.trim()
+  };
+  if(editandoId!=null){
+    dados = dados.map(d=>d.id===editandoId?novo:d);
+  } else {
+    dados.push(novo);
+  }
+  marcarAlterado();
+  document.getElementById("modal").close();
+  render();
+}
+
+/* ---------- Backup ---------- */
+function exportarJSON(){
+  const blob = new Blob([JSON.stringify({app:"jericar-pesquisa-mercado", versao:1, exportadoEm:new Date().toISOString(), proximoId, dados}, null, 2)], {type:"application/json"});
+  baixar(blob, `jericar-pesquisa-mercado-${new Date().toISOString().slice(0,10)}.json`);
+  alterado = false;
+  document.getElementById("unsavedMsg").classList.remove("show");
+}
+
+function importarJSON(ev){
+  const file = ev.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try{
+      const obj = JSON.parse(reader.result);
+      const lista = obj.dados || obj;
+      if(!Array.isArray(lista)) throw new Error("formato");
+      const substituir = confirm("OK = substituir todos os dados atuais pelo backup.\nCancelar = adicionar o backup aos dados atuais (mesclar).");
+      if(substituir){ dados = lista; }
+      else{
+        lista.forEach(item=>{ item.id = proximoId++; dados.push(item); });
+      }
+      proximoId = Math.max(proximoId, ...dados.map(d=>d.id))+1;
+      alterado = false;
+      document.getElementById("unsavedMsg").classList.remove("show");
+      render();
+      alert(`Backup importado: ${lista.length} serviço(s).`);
+    }catch(err){
+      alert("Não foi possível ler o arquivo. Verifique se é um backup JSON gerado por esta ferramenta.");
+    }
+  };
+  reader.readAsText(file);
+  ev.target.value = "";
+}
+
+function exportarCSV(){
+  const linhas = [["UF","Destino","Serviço","Tipo","Cobrança","Empresa 1","Preço 1","Empresa 2","Preço 2","Empresa 3","Preço 3","Preço médio","Preço Jericar","Observações"]];
+  dados.forEach(d=>{
+    const m = media(d);
+    linhas.push([d.uf,d.destino,d.nome,d.tipo,d.unidade,
+      d.precos[0]?.e||"",d.precos[0]?.v??"",d.precos[1]?.e||"",d.precos[1]?.v??"",d.precos[2]?.e||"",d.precos[2]?.v??"",
+      m!=null?m.toFixed(2):"",d.jericar??"",d.obs||""]);
+  });
+  const csv = "\uFEFF"+linhas.map(l=>l.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(";")).join("\n");
+  baixar(new Blob([csv],{type:"text/csv;charset=utf-8"}), `jericar-pesquisa-mercado-${new Date().toISOString().slice(0,10)}.csv`);
+}
+
+function baixar(blob, nome){
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = nome;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+window.addEventListener("beforeunload", e => { if(alterado){ e.preventDefault(); e.returnValue = ""; } });
+render();
+</script>
+</body>
+</html>
